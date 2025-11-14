@@ -1,0 +1,121 @@
+-- Cab Booking Application Schema + Sample Data (MySQL)
+-- Author: ChatGPT | Simplified Coding Round Version
+
+CREATE DATABASE IF NOT EXISTS cab_booking_interview;
+USE cab_booking_interview;
+
+-- ==============================================
+-- 1. USER TABLE
+-- ==============================================
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    phone VARCHAR(20) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('PASSENGER', 'DRIVER') NOT NULL
+);
+
+-- ==============================================
+-- 2. VEHICLE TABLE
+-- ==============================================
+CREATE TABLE IF NOT EXISTS vehicles (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    registration_number VARCHAR(50) UNIQUE NOT NULL,
+    model VARCHAR(100),
+    type ENUM('HATCHBACK', 'SEDAN', 'SUV') NOT NULL,
+    capacity INT DEFAULT 4,
+    driver_id BIGINT,
+    FOREIGN KEY (driver_id) REFERENCES users(id)
+);
+
+-- ==============================================
+-- 3. RIDE REQUEST TABLE
+-- ==============================================
+CREATE TABLE IF NOT EXISTS ride_requests (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    passenger_id BIGINT NOT NULL,
+    pickup_lat DOUBLE NOT NULL,
+    pickup_long DOUBLE NOT NULL,
+    drop_lat DOUBLE NOT NULL,
+    drop_long DOUBLE NOT NULL,
+    preferred_type ENUM('HATCHBACK', 'SEDAN', 'SUV'),
+    status ENUM('PENDING', 'MATCHED', 'CANCELLED') DEFAULT 'PENDING',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (passenger_id) REFERENCES users(id)
+);
+
+-- ==============================================
+-- 4. RIDE TABLE
+-- ==============================================
+CREATE TABLE IF NOT EXISTS rides (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    passenger_id BIGINT NOT NULL,
+    driver_id BIGINT NOT NULL,
+    vehicle_id BIGINT NOT NULL,
+    status ENUM('STARTED', 'COMPLETED', 'CANCELLED') DEFAULT 'STARTED',
+    distance_km DOUBLE,
+    fare DOUBLE,
+    start_time DATETIME,
+    end_time DATETIME,
+    FOREIGN KEY (passenger_id) REFERENCES users(id),
+    FOREIGN KEY (driver_id) REFERENCES users(id),
+    FOREIGN KEY (vehicle_id) REFERENCES vehicles(id)
+);
+
+-- ==============================================
+-- 5. PAYMENT TABLE
+-- ==============================================
+CREATE TABLE IF NOT EXISTS payments (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    ride_id BIGINT UNIQUE NOT NULL,
+    amount DOUBLE NOT NULL,
+    method ENUM('CARD', 'WALLET', 'NET_BANKING') NOT NULL,
+    status ENUM('INITIATED', 'SUCCESS', 'FAILED') DEFAULT 'INITIATED',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (ride_id) REFERENCES rides(id)
+);
+
+-- ==============================================
+-- 6. RATING TABLE
+-- ==============================================
+CREATE TABLE IF NOT EXISTS ratings (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    ride_id BIGINT UNIQUE NOT NULL,
+    passenger_id BIGINT NOT NULL,
+    driver_id BIGINT NOT NULL,
+    score INT CHECK (score BETWEEN 1 AND 5),
+    comment VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (ride_id) REFERENCES rides(id),
+    FOREIGN KEY (passenger_id) REFERENCES users(id),
+    FOREIGN KEY (driver_id) REFERENCES users(id)
+);
+
+-- ==============================================
+-- SAMPLE DATA INSERTS
+-- ==============================================
+INSERT INTO users (name, email, phone, password, role)
+VALUES 
+('Rohit Sharma', 'rohit@example.com', '9991112223', 'pass123', 'PASSENGER'),
+('Amit Verma', 'amit@example.com', '9992223334', 'pass123', 'DRIVER');
+
+INSERT INTO vehicles (registration_number, model, type, capacity, driver_id)
+VALUES
+('KA01AB1234', 'Hyundai i20', 'HATCHBACK', 4, 2);
+
+INSERT INTO ride_requests (passenger_id, pickup_lat, pickup_long, drop_lat, drop_long, preferred_type, status)
+VALUES
+(1, 12.9716, 77.5946, 12.9352, 77.6245, 'HATCHBACK', 'MATCHED');
+
+INSERT INTO rides (passenger_id, driver_id, vehicle_id, status, distance_km, fare, start_time, end_time)
+VALUES
+(1, 2, 1, 'COMPLETED', 8.5, 180.00, '2025-11-11 09:15:00', '2025-11-11 09:40:00');
+
+INSERT INTO payments (ride_id, amount, method, status)
+VALUES
+(1, 180.00, 'CARD', 'SUCCESS');
+
+INSERT INTO ratings (ride_id, passenger_id, driver_id, score, comment)
+VALUES
+(1, 1, 2, 5, 'Smooth ride, polite driver');

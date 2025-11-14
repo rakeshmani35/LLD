@@ -1,0 +1,66 @@
+classDiagram
+    direction LR
+
+    class User {
+        +Long id
+        +String name
+        +String email
+        +String phone
+        +String password
+        +UserRole role
+    }
+
+    class Vehicle {
+        +Long id
+        +String registrationNumber
+        +String model
+        +VehicleType type
+        +int capacity
+    }
+
+    class RideRequest {
+        +Long id
+        +User passenger
+        +double pickupLat
+        +double pickupLong
+        +double dropLat
+        +double dropLong
+        +VehicleType preferredType
+        +RideRequestStatus status
+    }
+
+    class Ride {
+        +Long id
+        +User passenger
+        +User driver
+        +Vehicle vehicle
+        +RideStatus status
+        +double distanceKm
+        +double fare
+        +Instant startTime
+        +Instant endTime
+    }
+
+    class Payment {
+        +Long id
+        +Ride ride
+        +double amount
+        +PaymentMethod method
+        +PaymentStatus status
+    }
+
+    class Rating {
+        +Long id
+        +Ride ride
+        +User passenger
+        +User driver
+        +int score
+        +String comment
+    }
+
+    User "1" --> "0..*" Vehicle : owns >
+    User "1" --> "0..*" RideRequest : books >
+    User "1" --> "0..*" Ride : drives/books >
+    RideRequest "1" --> "0..1" Ride : converted to >
+    Ride "1" --> "1" Payment : has >
+    Ride "1" --> "1" Rating : receives >

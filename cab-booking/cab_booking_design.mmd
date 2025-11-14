@@ -1,0 +1,115 @@
+classDiagram
+
+    class UserAccount {
+        Long id
+        String name
+        String email
+        String phone
+        String passwordHash
+        UserRole role
+    }
+
+    class PassengerProfile {
+        Long id
+        UserAccount user
+        double avgRating
+        long totalRides
+    }
+
+    class DriverProfile {
+        Long id
+        UserAccount user
+        String licenseNumber
+        DriverAvailabilityStatus availabilityStatus
+        double avgRating
+        long totalRides
+    }
+
+    class Vehicle {
+        Long id
+        String registrationNumber
+        VehicleType type
+        int capacity
+    }
+
+    class RideRequest {
+        Long id
+        PassengerProfile passenger
+        Location pickupLocation
+        Location dropLocation
+        VehicleType preferredType
+        RideRequestStatus status
+    }
+
+    class Ride {
+        Long id
+        PassengerProfile passenger
+        DriverProfile driver
+        Vehicle vehicle
+        RideStatus status
+        Location pickupLocation
+        Location dropLocation
+        double distanceKm
+        double baseFare
+        double finalFare
+        double surgeMultiplier
+    }
+
+    class Payment {
+        Long id
+        Ride ride
+        double amount
+        PaymentMethod method
+        PaymentStatus status
+    }
+
+    class Rating {
+        Long id
+        Ride ride
+        PassengerProfile passenger
+        DriverProfile driver
+        int score
+        String comment
+    }
+
+    class WalletAccount {
+        Long id
+        double balance
+    }
+
+    class WalletTransaction {
+        Long id
+        double amount
+        WalletTxnType type
+    }
+
+    class DriverLocation {
+        Long id
+        DriverProfile driver
+        Location location
+    }
+
+    class Location {
+        double latitude
+        double longitude
+        String addressLine
+    }
+
+    UserAccount "1" -- "0..1" PassengerProfile
+    UserAccount "1" -- "0..1" DriverProfile
+
+    PassengerProfile "1" --> "0..1" WalletAccount
+    WalletAccount "1" --> "0..*" WalletTransaction
+
+    DriverProfile "1" --> "0..*" Vehicle
+    DriverProfile "1" --> "0..1" DriverLocation
+
+    PassengerProfile "1" --> "0..*" RideRequest
+    RideRequest "1" --> "0..1" Ride
+
+    PassengerProfile "1" --> "0..*" Ride
+    DriverProfile "1" --> "0..*" Ride
+    Vehicle "1" --> "0..*" Ride
+
+    Ride "1" --> "0..1" Payment
+    Ride "1" --> "0..1" Rating

@@ -1,0 +1,9 @@
+| Endpoint                       | Method | Description                      |
+| ------------------------------ | ------ | -------------------------------- |
+| `/api/rides/request`           | `POST` | Passenger creates ride request   |
+| `/api/rides/match`             | `POST` | Driver accepts ride              |
+| `/api/rides/complete/{rideId}` | `PUT`  | Complete ride and calculate fare |
+| `/api/payments`                | `POST` | Make payment for ride            |
+| `/api/ratings`                 | `POST` | Add rating for ride              |
+| `/api/rides/passenger/{id}`    | `GET`  | Passenger’s ride history         |
+| `/api/rides/driver/{id}`       | `GET`  | Driver’s ride history            |

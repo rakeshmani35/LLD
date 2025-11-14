@@ -1,0 +1,69 @@
+erDiagram
+    USERS {
+        BIGINT id PK
+        VARCHAR name
+        VARCHAR email
+        VARCHAR phone
+        VARCHAR password
+        ENUM role "PASSENGER | DRIVER"
+    }
+
+    VEHICLES {
+        BIGINT id PK
+        VARCHAR registration_number
+        VARCHAR model
+        ENUM type "HATCHBACK | SEDAN | SUV"
+        INT capacity
+        BIGINT driver_id FK
+    }
+
+    RIDE_REQUESTS {
+        BIGINT id PK
+        BIGINT passenger_id FK
+        DOUBLE pickup_lat
+        DOUBLE pickup_long
+        DOUBLE drop_lat
+        DOUBLE drop_long
+        ENUM preferred_type "HATCHBACK | SEDAN | SUV"
+        ENUM status "PENDING | MATCHED | CANCELLED"
+        TIMESTAMP created_at
+    }
+
+    RIDES {
+        BIGINT id PK
+        BIGINT passenger_id FK
+        BIGINT driver_id FK
+        BIGINT vehicle_id FK
+        ENUM status "STARTED | COMPLETED | CANCELLED"
+        DOUBLE distance_km
+        DOUBLE fare
+        DATETIME start_time
+        DATETIME end_time
+    }
+
+    PAYMENTS {
+        BIGINT id PK
+        BIGINT ride_id FK
+        DOUBLE amount
+        ENUM method "CARD | WALLET | NET_BANKING"
+        ENUM status "INITIATED | SUCCESS | FAILED"
+        TIMESTAMP created_at
+    }
+
+    RATINGS {
+        BIGINT id PK
+        BIGINT ride_id FK
+        BIGINT passenger_id FK
+        BIGINT driver_id FK
+        INT score
+        VARCHAR comment
+        TIMESTAMP created_at
+    }
+
+    USERS ||--o{ VEHICLES : "owns"
+    USERS ||--o{ RIDE_REQUESTS : "creates"
+    USERS ||--o{ RIDES : "books/drives"
+    VEHICLES ||--o{ RIDES : "used in"
+    RIDE_REQUESTS ||--o| RIDES : "converted to"
+    RIDES ||--|| PAYMENTS : "paid by"
+    RIDES ||--|| RATINGS : "rated by"

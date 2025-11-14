@@ -1,0 +1,52 @@
+1) Create Ride Request
+   POST /api/rides/request
+
+   {
+     "passengerId": 1,
+     "pickupLat": 12.9716,
+     "pickupLong": 77.5946,
+     "dropLat": 12.9352,
+     "dropLong": 77.6245,
+     "preferredType": "HATCHBACK"
+   }
+
+
+2) Match Ride
+   POST /api/rides/match
+
+    {
+      "requestId": 1,
+      "driverId": 2,
+      "vehicleId": 1
+    }
+
+3) Complete Ride
+   PUT /api/rides/complete/1
+
+    {
+      "distanceKm": 8.5,
+      "fare": 180
+    }
+
+4) Make Payment
+   POST /api/rides/payment
+
+   {
+     "rideId": 1,
+     "amount": 180,
+     "method": "CARD"
+   }
+
+5) Rate Ride
+   POST /api/rides/rating
+
+   {
+     "rideId": 1,
+     "passengerId": 1,
+     "score": 5,
+     "comment": "Smooth ride and clean cab"
+   }
+
+
+
+

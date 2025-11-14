@@ -1,0 +1,80 @@
+CREATE DATABASE cab_booking_interview;
+USE cab_booking_interview;
+
+-- ==============================================
+-- 1. USER TABLE
+-- ==============================================
+CREATE TABLE users (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    phone VARCHAR(20) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('PASSENGER', 'DRIVER') NOT NULL
+);
+
+-- ==============================================
+-- 2. VEHICLE TABLE
+-- ==============================================
+CREATE TABLE vehicles (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    registration_number VARCHAR(50) UNIQUE NOT NULL,
+    model VARCHAR(100),
+    type ENUM('HATCHBACK', 'SEDAN', 'SUV') NOT NULL,
+    capacity INT DEFAULT 4,
+    driver_id BIGINT,
+    FOREIGN KEY (driver_id) REFERENCES users(id)
+);
+
+-- ==============================================
+-- 3. RIDE REQUEST TABLE
+-- ==============================================
+CREATE TABLE ride_requests (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    passenger_id BIGINT NOT NULL,
+    pickup_lat DOUBLE NOT NULL,
+    pickup_long DOUBLE NOT NULL,
+    drop_lat DOUBLE NOT NULL,
+    drop_long DOUBLE NOT NULL,
+    preferred_type ENUM('HATCHBACK', 'SEDAN', 'SUV'),
+    status ENUM('PENDING', 'MATCHED', 'CANCELLED') DEFAULT 'PENDING',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (passenger_id) REFERENCES users(id)
+);
+
+-- ==============================================
+-- 4. RIDE TABLE
+-- ==============================================
+CREATE TABLE rides (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    passenger_id BIGINT NOT NULL,
+    driver_id BIGINT NOT NULL,
+    vehicle_id BIGINT NOT NULL,
+    status ENUM('STARTED', 'COMPLETED', 'CANCELLED') DEFAULT 'STARTED',
+    distance_km DOUBLE,
+    fare DOUBLE,
+    start_time DATETIME,
+    end_time DATETIME,
+    FOREIGN KEY (passenger_id) REFERENCES users(id),
+    FOREIGN KEY (driver_id) REFERENCES users(id),
+    FOREIGN KEY (vehicle_id) REFERENCES vehicles(id)
+);
+
+-- ==============================================
+-- 5. PAYMENT TABLE
+-- ==============================================
+CREATE TABLE payments (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    ride_id BIGINT UNIQUE NOT NULL,
+    amount DOUBLE NOT NULL,
+    method ENUM('CARD', 'WALLET', 'NET_BANKING') NOT NULL,
+    status ENUM('INITIATED', 'SUCCESS', 'FAILED') DEFAULT 'INITIATED',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (ride_id) REFERENCES rides(id)
+);
+
+-- ==============================================
+-- 6. RATING TABLE
+-- ==============================================
+CREATE TABLE ratings (
+    id BIGINT AUTO_IN_

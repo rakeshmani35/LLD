@@ -1,0 +1,44 @@
+USE cab_booking_app;
+
+-- ==============================================
+-- USERS
+-- ==============================================
+INSERT INTO users (name, email, phone, password, role)
+VALUES
+('Rohit Sharma', 'rohit@example.com', '9991112223', 'pass123', 'PASSENGER'),
+('Amit Verma', 'amit@example.com', '9992223334', 'pass123', 'DRIVER');
+
+-- ==============================================
+-- VEHICLES
+-- ==============================================
+INSERT INTO vehicles (registration_number, model, type, capacity, driver_id)
+VALUES
+('KA01AB1234', 'Hyundai i20', 'HATCHBACK', 4, 2);
+
+-- ==============================================
+-- RIDE REQUESTS
+-- ==============================================
+INSERT INTO ride_requests (passenger_id, pickup_lat, pickup_long, drop_lat, drop_long, preferred_type, status)
+VALUES
+(1, 12.9716, 77.5946, 12.9352, 77.6245, 'HATCHBACK', 'MATCHED');
+
+-- ==============================================
+-- RIDES
+-- ==============================================
+INSERT INTO rides (passenger_id, driver_id, vehicle_id, status, distance_km, fare, start_time, end_time)
+VALUES
+(1, 2, 1, 'COMPLETED', 8.5, 180.00, '2025-11-11 09:15:00', '2025-11-11 09:40:00');
+
+-- ==============================================
+-- PAYMENTS
+-- ==============================================
+INSERT INTO payments (ride_id, amount, method, status)
+VALUES
+(1, 180.00, 'CARD', 'SUCCESS');
+
+-- ==============================================
+-- RATINGS
+-- ==============================================
+INSERT INTO ratings (ride_id, passenger_id, driver_id, score, comment)
+VALUES
+(1, 1, 2, 5, 'Smooth ride, polite driver');

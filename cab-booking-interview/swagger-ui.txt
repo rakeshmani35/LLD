@@ -1,0 +1,15 @@
+swagger-endpoint:  http://localhost:8080/swagger-ui/index.html
+
+open-api: http://localhost:8080/v3/api-docs
+
+Step 1: Login to get token
+POST /api/auth/login?email=rohit@example.com&password=pass123
+
+
+Response
+
+Bearer eyJhbGciOiJIUzI1NiJ9...
+
+➤ Step 2: Authorize in Swagger
+
+Click 🔒 → paste the full token (including “Bearer”).

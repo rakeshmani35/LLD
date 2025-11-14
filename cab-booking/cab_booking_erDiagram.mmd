@@ -1,0 +1,92 @@
+erDiagram
+%% Entities
+
+    User ||--o{ Passenger : inherits
+    User ||--o{ Driver : inherits
+
+    Passenger {
+        long id PK "inherits from User"
+        double currentLocationLat
+        double currentLocationLon
+    }
+
+    Driver {
+        long id PK "inherits from User"
+        string licenseNumber
+        enum availabilityStatus
+        double currentLocationLat
+        double currentLocationLon
+        double rating
+    }
+
+    Vehicle {
+        long id PK
+        string make
+        string model
+        string plateNumber
+    }
+
+    VehicleType {
+        int id PK
+        string name "SEDAN, SUV, etc."
+        double baseFare
+        double perKmRate
+        double perMinuteRate
+    }
+
+    Booking {
+        long id PK
+        enum status
+        double pickupLat
+        double pickupLon
+        double dropoffLat
+        double dropoffLon
+        datetime startTime
+        datetime endTime
+        double totalDistanceKm
+        double fareAmount
+    }
+
+    FareDetails {
+        long id PK
+        double distanceFare
+        double timeFare
+        double waitingCharge
+        double surgeFactorApplied
+        double finalAmount
+    }
+
+    Payment {
+        long id PK
+        enum paymentMethod
+        string transactionId
+        double amount
+        datetime paymentDate
+        enum status
+    }
+
+    Rating {
+        long id PK
+        int ratingValue
+        string feedbackComment
+        datetime ratingDate
+    }
+
+%% Relationships
+
+    Passenger ||--o{ Booking : books
+    Driver ||--o{ Booking : performs
+
+    Driver ||--|{ Vehicle : operates
+    Vehicle }|--|| VehicleType : is_of
+
+    Booking ||--|{ FareDetails : has_details
+    Booking ||--|{ Payment : has_transaction
+    Booking ||--|{ Rating : receives_feedback
+
+%% Dynamic Pricing Factor is a configuration table, not directly related to core entities
+    DynamicPricingFactor {
+        long id PK
+        string timeOfDay
+        double demandFactor
+    }
